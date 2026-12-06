@@ -12,13 +12,39 @@ import { filterTickets, TicketFilter } from '../../features/tickets/filter-ticke
 export class Tickets {
   readonly tickets = signal(DEMO_TICKETS);
   readonly filter = signal<TicketFilter>('all');
-  // Соединение состояния с чистой функцией уже подготовлено.
-  readonly visibleTickets = computed(() => filterTickets(this.tickets(), this.filter()));
+  
+  // НОВОЕ: сигнал для строки поиска
+  readonly searchQuery = signal('');
+
+  // ОБНОВЛЕНО: теперь учитываем и режим (кнопки), и поиск
+  readonly visibleTickets = computed(() => {
+    // 1. Фильтруем по статусу (all / open / new)
+    let result = filterTickets(this.tickets(), this.filter());
+    
+    // 2. Получаем поисковый запрос, убираем пробелы по краям и приводим к нижнему регистру
+    const query = this.searchQuery().trim().toLowerCase();
+    
+    // 3. Если поиск не пустой — фильтруем по названию
+    if (query) {
+      result = result.filter(ticket => 
+        ticket.title.toLowerCase().includes(query)
+      );
+    }
+    
+    return result;
+  });
+
   readonly statusLabels: Record<TicketStatus, string> = {
     new: 'Новая', in_progress: 'В работе', closed: 'Закрыта',
   };
 
   setFilter(mode: TicketFilter): void {
-    // TODO(LR1-04): сохраните выбранный режим в сигнале filter.
+    this.filter.set(mode);
+  }
+
+  // НОВОЕ: обработчик ввода текста в поле поиска
+  updateSearch(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.searchQuery.set(input.value);
   }
 }
