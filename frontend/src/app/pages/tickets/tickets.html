@@ -1,11 +1,61 @@
 <h2>Заявки на обслуживание</h2>
 <p>Учебный режим: демонстрационные данные, без сервера и БД.</p>
-<!-- TODO(LR1-04): три кнопки с data-testid="filter-all", "filter-open", "filter-new".
-     Передавайте режим в setFilter(). Используйте aria-pressed. -->
-<p aria-live="polite" data-testid="ticket-count">Показано заявок: 0</p>
+
+<!-- НОВОЕ: Поле поиска по заголовку -->
+<div class="search-container" style="margin-bottom: 15px;">
+  <input 
+    type="text" 
+    placeholder="Поиск по названию..." 
+    data-testid="search-input"
+    (input)="updateSearch($event)" 
+    style="padding: 5px; width: 100%; max-width: 300px;"
+  />
+</div>
+
+<!-- Блок с кнопками фильтрации -->
+<div style="display: flex; gap: 10px; margin-bottom: 15px;">
+  <button 
+    type="button" 
+    data-testid="filter-all" 
+    [attr.aria-pressed]="filter() === 'all'" 
+    (click)="setFilter('all')">
+    Все
+  </button>
+  
+  <button 
+    type="button" 
+    data-testid="filter-open" 
+    [attr.aria-pressed]="filter() === 'open'" 
+    (click)="setFilter('open')">
+    Незакрытые
+  </button>
+  
+  <button 
+    type="button" 
+    data-testid="filter-new" 
+    [attr.aria-pressed]="filter() === 'new'" 
+    (click)="setFilter('new')">
+    Только новые
+  </button>
+</div>
+
+<!-- Счётчик, который использует visibleTickets().length -->
+<p aria-live="polite" data-testid="ticket-count">Показано заявок: {{ visibleTickets().length }}</p>
+
+<!-- Список карточек -->
 <ul class="ticket-list">
-  <!-- TODO(LR1-04): @for по visibleTickets(), track ticket.id.
-       Карточка: data-testid="ticket-card", [attr.data-ticket-id]="ticket.id".
-       Покажите title, description, id, equipmentId и statusLabels[ticket.status].
-       @empty: data-testid="empty-state", текст "По выбранному условию заявок нет." -->
+  @for (ticket of visibleTickets(); track ticket.id) {
+    <li class="ticket" data-testid="ticket-card" [attr.data-ticket-id]="ticket.id">
+      <h3>{{ ticket.title }}</h3>
+      <p>{{ ticket.description }}</p>
+      
+      <div class="ticket-meta">
+        <span>Заявка №{{ ticket.id }}</span> | 
+        <span>Оборудование: {{ ticket.equipmentId }}</span> | 
+        <span>Статус: {{ statusLabels[ticket.status] }}</span>
+      </div>
+    </li>
+  } @empty {
+    <li data-testid="empty-state">По выбранному условию заявок нет.</li>
+  }
 </ul>
